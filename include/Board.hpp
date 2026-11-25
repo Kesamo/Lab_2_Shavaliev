@@ -19,7 +19,7 @@ class Board {
     private:
     MutableSequenceArray<Cell> cells_;
     
-    static std::size_t index(int row, int col) {
+    static std::size_t index(size_t row, size_t col) {
         if (row >= N || col >= N){
             throw std::out_of_range("Клетка в не поля");
         }
