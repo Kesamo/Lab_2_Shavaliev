@@ -3,7 +3,15 @@
 #include "Board.hpp"
 
 #include <cstddef>
+#include <cstdint>
 #include <stdexcept>
+
+enum class GameResult : int {
+    InProgress = -2,
+    XWin = -1,
+    Draw = 0,
+    OWin = 1
+};
 
 class TicTacToe{
     private:
@@ -88,6 +96,22 @@ class TicTacToe{
         return true;
     }
 
+    GameResult result() {
+        if (!isValid())
+            throw std::invalid_argument("Некорректная позиция");
+
+        if (hasWon(Cell::X))
+            return GameResult::XWin;
+
+        if (hasWon(Cell::O))
+            return GameResult::OWin;
+
+        if (count(Cell::Empty) == 0)
+            return GameResult::Draw;
+
+        return GameResult::InProgress;
+    }
+
     Cell winner() {
         if (!isValid())
             throw std::invalid_argument("Некорректная позиция");
@@ -135,6 +159,22 @@ class TicTacToe{
             throw std::invalid_argument("Клетка уже занята");
 
         board_.set(move.row, move.col, player);
+    }
+
+    std::uint32_t positionCode() const {
+        std::uint32_t code = 0;
+
+        for (std::size_t row = 0; row < Board::N; ++row) {
+            for (std::size_t col = 0; col < Board::N; ++col) {
+                const Cell cell = board_.get(row, col);
+
+                const std::uint32_t digit = cell == Cell::Empty ? 0 : cell == Cell::X ? 1 : 2;
+
+                code = code * 3 + digit;
+            }
+        }
+
+        return code;
     }
 };
 
