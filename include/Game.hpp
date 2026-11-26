@@ -13,8 +13,8 @@ enum class GameResult : int {
     OWin = 1
 };
 
-class TicTacToe{
-    private:
+class TicTacToe {
+private:
     Board board_;
 
     std::size_t count(Cell value) {
@@ -22,15 +22,17 @@ class TicTacToe{
 
         for (std::size_t row = 0; row < Board::N; ++row)
             for (std::size_t col = 0; col < Board::N; ++col)
-                if (board_.get(row,col) == value)
+                if (board_.get(row, col) == value) {
                     ++res;
-            
+                }
+
         return res;
     }
 
     bool hasWon(Cell player) {
-        if (player == Cell::Empty)
+        if (player == Cell::Empty) {
             return false;
+        }
 
         std::size_t n = Board::N;
 
@@ -39,37 +41,43 @@ class TicTacToe{
             bool colWon = true;
 
             for (std::size_t i = 0; i < n; ++i) {
-                if (board_.get(line,i) != player)
+                if (board_.get(line, i) != player) {
                     rowWon = false;
+                }
 
-                if (board_.get(i,line) != player) 
+                if (board_.get(i, line) != player) {
                     colWon = false;
+                }
             }
 
-            if (rowWon || colWon)
+            if (rowWon || colWon) {
                 return true;
+            }
         }
 
         bool mainDiagonalWon = true;
         bool otherDiagonalWon = true;
 
-
         for (std::size_t i = 0; i < n; ++i) {
-            if (board_.get(i, i) != player)
+            if (board_.get(i, i) != player) {
                 mainDiagonalWon = false;
+            }
 
-            if (board_.get(i, n - 1 - i) != player)
+            if (board_.get(i, n - 1 - i) != player) {
                 otherDiagonalWon = false;
+            }
         }
 
         return mainDiagonalWon || otherDiagonalWon;
-
     }
 
-    public:
-
+public:
     void editCell(Move move, Cell value) {
         board_.set(move.row, move.col, value);
+    }
+
+    Cell cellAt(std::size_t row, std::size_t col) const {
+        return board_.get(row, col);
     }
 
     void clear() {
@@ -80,60 +88,73 @@ class TicTacToe{
         std::size_t x = count(Cell::X);
         std::size_t o = count(Cell::O);
 
-        if (o > x || x > o + 1)
+        if (o > x || x > o + 1) {
             return false;
+        }
 
         bool xWon = hasWon(Cell::X);
         bool oWon = hasWon(Cell::O);
 
-        if (xWon && oWon)
+        if (xWon && oWon) {
             return false;
-        if (xWon && x != o + 1)
+        }
+        if (xWon && x != o + 1) {
             return false;
-        if (oWon && x != o)
+        }
+        if (oWon && x != o) {
             return false;
+        }
 
         return true;
     }
 
     GameResult result() {
-        if (!isValid())
+        if (!isValid()) {
             throw std::invalid_argument("Некорректная позиция");
+        }
 
-        if (hasWon(Cell::X))
+        if (hasWon(Cell::X)) {
             return GameResult::XWin;
+        }
 
-        if (hasWon(Cell::O))
+        if (hasWon(Cell::O)) {
             return GameResult::OWin;
+        }
 
-        if (count(Cell::Empty) == 0)
+        if (count(Cell::Empty) == 0) {
             return GameResult::Draw;
+        }
 
         return GameResult::InProgress;
     }
 
     Cell winner() {
-        if (!isValid())
+        if (!isValid()) {
             throw std::invalid_argument("Некорректная позиция");
+        }
 
-        if (hasWon(Cell::X))
+        if (hasWon(Cell::X)) {
             return Cell::X;
-        if (hasWon(Cell::O))
+        }
+        if (hasWon(Cell::O)) {
             return Cell::O;
+        }
 
         return Cell::Empty;
     }
 
     bool isFinished() {
-        if (!isValid())
+        if (!isValid()) {
             throw std::invalid_argument("Некорректная позиция");
+        }
 
         return hasWon(Cell::X) || hasWon(Cell::O) || count(Cell::Empty) == 0;
     }
 
     Cell currentPlayer() {
-        if (isFinished())
+        if (isFinished()) {
             throw std::logic_error("Игра уже окончена");
+        }
 
         return count(Cell::X) == count(Cell::O) ? Cell::X : Cell::O;
     }
@@ -141,13 +162,15 @@ class TicTacToe{
     MutableSequenceArray<Move> legalMoves() {
         MutableSequenceArray<Move> moves;
 
-        if (isFinished())
+        if (isFinished()) {
             return moves;
+        }
 
         for (std::size_t row = 0; row < Board::N; ++row)
             for (std::size_t col = 0; col < Board::N; ++col)
-                if (board_.get(row, col) == Cell::Empty)
+                if (board_.get(row, col) == Cell::Empty) {
                     moves.append(Move{row, col});
+                }
 
         return moves;
     }
@@ -155,8 +178,9 @@ class TicTacToe{
     void play(Move move) {
         const Cell player = currentPlayer();
 
-        if (board_.get(move.row, move.col) != Cell::Empty)
+        if (board_.get(move.row, move.col) != Cell::Empty) {
             throw std::invalid_argument("Клетка уже занята");
+        }
 
         board_.set(move.row, move.col, player);
     }
@@ -167,8 +191,8 @@ class TicTacToe{
         for (std::size_t row = 0; row < Board::N; ++row) {
             for (std::size_t col = 0; col < Board::N; ++col) {
                 const Cell cell = board_.get(row, col);
-
-                const std::uint32_t digit = cell == Cell::Empty ? 0 : cell == Cell::X ? 1 : 2;
+                const std::uint32_t digit =
+                    cell == Cell::Empty ? 0 : cell == Cell::X ? 1 : 2;
 
                 code = code * 3 + digit;
             }
@@ -177,5 +201,3 @@ class TicTacToe{
         return code;
     }
 };
-
-
